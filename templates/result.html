@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="results-page py-5">
+    <div class="container">
+
+        <a class="back-link" href="{{ url_for('home') }}">
+            <i class="bi bi-arrow-left"></i>
+            Check Another Resume
+        </a>
+
+        <section class="results-summary">
+            <div class="summary-main">
+                <h1>Resume Analysis Results</h1>
+
+                <div class="status-row">
+                    <span class="status-pill pass">
+                        <i class="bi bi-check-circle"></i>
+                        {{ check_counts.pass }} Passed Checks
+                    </span>
+                    <span class="status-pill warning">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        {{ check_counts.warning }} Warnings
+                    </span>
+                    <span class="status-pill issue">
+                        <i class="bi bi-x-circle"></i>
+                        {{ check_counts.issue }} Issues
+                    </span>
+                </div>
+            </div>
+
+            <div class="score-wrap">
+                <div class="score-ring {{ 'pass' if ats.score >= 85 else 'issue' if ats.score < 50 else 'warning' }}"
+                     style="--score: {{ ats.score | default(0) }};">
+                    <strong>{{ ats.score }}</strong>
+                </div>
+                <span>Overall Score</span>
+            </div>
+        </section>
+
+        <section class="results-panel">
+            <div class="tabs-row" role="tablist" aria-label="Resume result sections">
+                <button class="tab-button is-active" type="button" data-result-tab="overview">
+                    <i class="bi bi-bar-chart"></i>
+                    Overview
+                </button>
+                <button class="tab-button" type="button" data-result-tab="details">
+                    <i class="bi bi-clipboard-data"></i>
+                    Detailed Results
+                </button>
+                <button class="tab-button" type="button" data-result-tab="recommendations">
+                    <i class="bi bi-lightbulb"></i>
+                    Recommendations
+                </button>
+                <button class="tab-button" type="button" data-result-tab="next-steps">
+                    <i class="bi bi-bullseye"></i>
+                    Next Steps
+                </button>
+            </div>
+
+            <div class="tab-content-area">
+                <div class="tab-section is-active" data-tab-section="overview">
+                    <div class="check-grid">
+                        {% for check in checks %}
+                            <article class="check-card {{ check.status }}">
+                                <div class="check-card-title">
+                                    <i class="bi bi-{{ check.icon }}"></i>
+                                    <h3>{{ check.name }}</h3>
+                                </div>
+
+                                <div class="check-meta">
+                                    <span>
+                                        {% if check.status == "pass" %}
+                                            <i class="bi bi-check-circle"></i> Pass
+                                        {% elif check.status == "issue" %}
+                                            <i class="bi bi-x-circle"></i> Issue
+                                        {% else %}
+                                            <i class="bi bi-exclamation-triangle"></i> Warning
+                                        {% endif %}
+                                    </span>
+                                    <strong>{{ check.score }}</strong>
+                                </div>
+
+                                <div class="mini-progress" aria-hidden="true">
+                                    <span style="width: {{ check.score }}%;"></span>
+                                </div>
+
+                                <p>{{ check.message }}</p>
+                            </article>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="tab-section" data-tab-section="details">
+                    <div class="details-grid">
+                        <article class="detail-block">
+                            <h3>Uploaded Resume</h3>
+                            <p>{{ filename }}</p>
+                        </article>
+
+                        <article class="detail-block">
+                            <h3>Matched Skills</h3>
+                            <div class="tag-list">
+                                {% for skill in ats.matched %}
+                                    <span>{{ skill }}</span>
+                                {% else %}
+                                    <span>No matching skills found</span>
+                                {% endfor %}
+                            </div>
+                        </article>
+
+                        <article class="detail-block">
+                            <h3>Missing Skills</h3>
+                            <div class="tag-list warning-tags">
+                                {% for skill in ats.missing %}
+                                    <span>{{ skill }}</span>
+                                {% else %}
+                                    <span>No missing skills found</span>
+                                {% endfor %}
+                            </div>
+                        </article>
+
+                        <article class="detail-block">
+                            <h3>Resume Skills</h3>
+                            <div class="tag-list">
+                                {% for skill in ats.resume_skills %}
+                                    <span>{{ skill }}</span>
+                                {% else %}
+                                    <span>No configured skills found</span>
+                                {% endfor %}
+                            </div>
+                        </article>
+
+                        <article class="detail-block full-span">
+                            <h3>Job Description</h3>
+                            <pre>{{ job_description }}</pre>
+                        </article>
+
+                        <article class="detail-block full-span">
+                            <h3>Extracted Resume Text</h3>
+                            <pre class="scroll-box">{{ resume_text }}</pre>
+                        </article>
+                    </div>
+                </div>
+
+                <div class="tab-section" data-tab-section="recommendations">
+                    <article class="detail-block full-span">
+                        <h3>AI Resume Feedback</h3>
+                        <pre>{{ ai_feedback }}</pre>
+                    </article>
+                </div>
+
+                <div class="tab-section" data-tab-section="next-steps">
+                    <div class="next-step-grid">
+                        <article class="detail-block">
+                            <h3>Focus Areas</h3>
+                            <ul class="clean-list">
+                                {% for skill in ats.missing %}
+                                    <li>Add truthful evidence for {{ skill }}.</li>
+                                {% else %}
+                                    <li>Keep tailoring keywords to each role.</li>
+                                {% endfor %}
+                            </ul>
+                        </article>
+
+                        <article class="detail-block">
+                            <h3>Export</h3>
+                            <p>Download the generated analysis report for review or sharing.</p>
+                            {% if report_filename %}
+                                <a class="btn btn-success" href="{{ url_for('download_report', filename=report_filename) }}">
+                                    <i class="bi bi-download me-2"></i>
+                                    Download PDF Report
+                                </a>
+                            {% endif %}
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+</div>
+
+{% endblock %}
